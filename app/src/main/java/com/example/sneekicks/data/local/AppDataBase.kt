@@ -1,17 +1,17 @@
-package com.example.sneekicks.data.remote
+package com.example.sneekicks.data.local
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.example.sneekicks.data.remote.dao.UserDao
-import com.example.sneekicks.data.remote.model.User
-import com.example.sneekicks.data.remote.dao.ProductDao
-import com.example.sneekicks.data.remote.model.Product
-import com.example.sneekicks.data.remote.dao.CartDao
-import com.example.sneekicks.data.remote.model.Cart
+import com.example.sneekicks.data.local.dao.UserDao
+import com.example.sneekicks.data.local.model.User
+import com.example.sneekicks.data.local.dao.ProductDao
+import com.example.sneekicks.data.local.model.Product
+import com.example.sneekicks.data.local.dao.CartDao
+import com.example.sneekicks.data.local.model.Cart
 
-@Database(entities = [User::class, Product::class, Cart::class], version = 5)
+@Database(entities = [User::class, Product::class, Cart::class], version = 8)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun productDao(): ProductDao

@@ -25,10 +25,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.sneekicks.data.remote.model.CartItemProduct
+import com.example.sneekicks.data.local.model.CartItemProduct
+import java.text.NumberFormat
+import java.util.Locale
 
 @Composable
-fun CartItemRow(item: CartItemProduct, onRemove: (cartId: Int) -> Unit) {
+fun CartItemRow(
+    item: CartItemProduct, // ahora usamos el modelo local con relación
+    onRemove: (cartId: Long) -> Unit
+) {
+    val cart = item.cart
+    val product = item.product
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -42,9 +50,10 @@ fun CartItemRow(item: CartItemProduct, onRemove: (cartId: Int) -> Unit) {
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Imagen del producto
             AsyncImage(
-                model = item.product.imageRes,
-                contentDescription = item.product.name,
+                model = product?.imageUrl ?: "",
+                contentDescription = product?.name ?: "Producto",
                 modifier = Modifier
                     .size(80.dp)
                     .clip(RoundedCornerShape(12.dp))
@@ -52,30 +61,35 @@ fun CartItemRow(item: CartItemProduct, onRemove: (cartId: Int) -> Unit) {
 
             Spacer(modifier = Modifier.width(12.dp))
 
+            // Información del producto
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = item.product.name,
+                    text = product?.name ?: "Sin nombre",
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1
                 )
                 Text(
-                    text = "Cantidad: ${item.cart.quantity}",
+                    text = "Cantidad: ${cart.quantity}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = "Subtotal: ${formatPrice(item.cart.quantity * item.product.price)}",
+                    text = "Subtotal: ${formatPrice(cart.quantity * (product?.price ?: 0.0))}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
-            IconButton(onClick = { onRemove(item.cart.id) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.error)
+            // Botón para eliminar
+            IconButton(onClick = { onRemove(cart.id) }) {
+                Icon(
+                    Icons.Default.Delete,
+                    contentDescription = "Eliminar",
+                    tint = MaterialTheme.colorScheme.error
+                )
             }
         }
     }
 }
-

@@ -1,4 +1,4 @@
-package com.example.sneekicks.ui.utils
+package com.example.sneekicks.utils
 
 import android.content.Context
 import android.graphics.Bitmap

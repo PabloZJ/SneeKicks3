@@ -1,44 +1,44 @@
 package com.example.sneekicks.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import com.example.sneekicks.ui.viewmodel.UserViewModel
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.sneekicks.ui.viewmodel.LoginFormViewModel
-import com.example.sneekicks.ui.viewmodel.LoginFormViewModelFactory
+import com.example.sneekicks.data.remote.RetrofitInstance
+import com.example.sneekicks.repository.AuthRepository
+import com.example.sneekicks.viewmodel.LoginFormViewModel
+import com.example.sneekicks.viewmodel.LoginFormViewModelFactory
+import com.example.sneekicks.viewmodel.UserViewModel
+import kotlinx.coroutines.launch
+
 @Composable
 fun LoginScreen(
     userViewModel: UserViewModel,
     onLoginSuccess: () -> Unit,
     onNavigateToRegister: () -> Unit
 ) {
+    val authRepository = AuthRepository(RetrofitInstance.userApi)
     val loginFormViewModel: LoginFormViewModel = viewModel(
-        factory = LoginFormViewModelFactory(userViewModel)
+        factory = LoginFormViewModelFactory(authRepository)
     )
 
     val formState by loginFormViewModel.formState.collectAsState()
-    val isLoggedIn by userViewModel.isLoggedIn.collectAsState()
-    val loginError by userViewModel.error.collectAsState()
+    val isLoading by loginFormViewModel.loading.collectAsState()
+    val loginError by loginFormViewModel.error.collectAsState()
+    val currentUser by loginFormViewModel.currentUser.collectAsState()
 
-    if (isLoggedIn) {
-        onLoginSuccess()
-        return
+    val scope = rememberCoroutineScope()
+
+    // Si ya hay usuario logueado en LoginFormViewModel, notificar a UserViewModel y navegar
+    LaunchedEffect(currentUser) {
+        currentUser?.let { user ->
+            // Guardamos usuario en UserViewModel para persistencia local y prefs
+            userViewModel.login(user) // <-- usar la versión que acepta User
+            onLoginSuccess()
+        }
     }
 
     Column(
@@ -59,6 +59,8 @@ fun LoginScreen(
         )
         formState.emailError?.let { Text(it, color = Color.Red) }
 
+        Spacer(Modifier.height(8.dp))
+
         OutlinedTextField(
             value = formState.password,
             onValueChange = { loginFormViewModel.onPasswordChange(it) },
@@ -71,16 +73,24 @@ fun LoginScreen(
         Spacer(Modifier.height(16.dp))
 
         Button(
-            onClick = { loginFormViewModel.submitLogin() },
-            enabled = formState.isValid,
+            onClick = { scope.launch { loginFormViewModel.submitLogin() } },
+            enabled = formState.isValid && !isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Entrar")
+            if (isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Entrar")
+            }
         }
 
         loginError?.let {
             Spacer(Modifier.height(8.dp))
-            Text("Email o contraseña incorrectos", color = Color.Red)
+            Text(it, color = Color.Red)
         }
 
         Spacer(Modifier.height(8.dp))

@@ -13,14 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.sneekicks.data.remote.model.Product
+import com.example.sneekicks.data.local.model.Product
 
 @Composable
 fun AnimatedProductGrid(
     modifier: Modifier = Modifier,
-    products: List<Product>,
-    onAddToCart: (Product) -> Unit,
-    navController: NavController? = null,
+    products: List<Product>, // antes era ProductDto
+    onAddToCart: (Product) -> Unit, // antes ProductDto
+    navController: NavController,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -38,7 +38,7 @@ fun AnimatedProductGrid(
                 ) + fadeIn(animationSpec = tween(800))
             ) {
                 ProductCardGrid(
-                    product = product,
+                    product = product, // ahora Product
                     onAddToCart = onAddToCart,
                     navController = navController
                 )

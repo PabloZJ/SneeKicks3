@@ -16,25 +16,28 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.sneekicks.data.remote.AppDatabase
+import com.example.sneekicks.data.local.AppDatabase
+import com.example.sneekicks.data.remote.RetrofitInstance
 import com.example.sneekicks.navigation.BottomBar
 import com.example.sneekicks.navigation.BottomNavItem
 import com.example.sneekicks.navigation.Routes
+import com.example.sneekicks.repository.AuthRepository
+import com.example.sneekicks.repository.ProductRepository
 import com.example.sneekicks.ui.components.AppTopBar
 import com.example.sneekicks.ui.screens.CartScreen
-import com.example.sneekicks.ui.theme.SneeKicksTheme
 import com.example.sneekicks.ui.screens.HomeScreen
 import com.example.sneekicks.ui.screens.LoginScreen
 import com.example.sneekicks.ui.screens.ProductDetailScreen
 import com.example.sneekicks.ui.screens.ProfileScreen
 import com.example.sneekicks.ui.screens.RegisterScreen
 import com.example.sneekicks.ui.screens.StoreScreen
-import com.example.sneekicks.ui.viewmodel.CartViewModel
-import com.example.sneekicks.ui.viewmodel.CartViewModelFactory
-import com.example.sneekicks.ui.viewmodel.StoreViewModel
-import com.example.sneekicks.ui.viewmodel.StoreViewModelFactory
-import com.example.sneekicks.ui.viewmodel.UserViewModel
-import com.example.sneekicks.ui.viewmodel.UserViewModelFactory
+import com.example.sneekicks.ui.theme.SneeKicksTheme
+import com.example.sneekicks.viewmodel.CartViewModel
+import com.example.sneekicks.viewmodel.CartViewModelFactory
+import com.example.sneekicks.viewmodel.StoreViewModel
+import com.example.sneekicks.viewmodel.StoreViewModelFactory
+import com.example.sneekicks.viewmodel.UserViewModel
+import com.example.sneekicks.viewmodel.UserViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,24 +48,39 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 @SuppressLint("StateFlowValueCalledInComposition")
 @Composable
 fun App() {
+
     val context = LocalContext.current
     val application = context.applicationContext as android.app.Application
     val db = AppDatabase.getDatabase(context)
 
-    val storeViewModel: StoreViewModel = viewModel(
-        factory = StoreViewModelFactory(db.productDao())
+    // ------ REPOSITORIOS ------
+    val productRepository = ProductRepository(
+        RetrofitInstance.productApi,
+        db.productDao() // necesario para cache local
     )
+
+    // ------ VIEWMODELS ------
+    val storeViewModel: StoreViewModel = viewModel(
+        factory = StoreViewModelFactory(productRepository)
+    )
+
     val cartViewModel: CartViewModel = viewModel(
         factory = CartViewModelFactory(db.cartDao())
     )
+
+    val userApiService = RetrofitInstance.userApi
+    val authRepository = AuthRepository(userApiService)
+
     val userViewModel: UserViewModel = viewModel(
-        factory = UserViewModelFactory(db.userDao(), application)
+        factory = UserViewModelFactory(db.userDao(), authRepository, application)
     )
 
     val navController = rememberNavController()
+
     val bottomItems = listOf(
         BottomNavItem.Home,
         BottomNavItem.Store,
@@ -74,56 +92,51 @@ fun App() {
         topBar = { AppTopBar() },
         bottomBar = { BottomBar(navController, bottomItems) }
     ) { innerPadding ->
+
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Routes.HOME) { HomeScreen() }
+
             composable(Routes.STORE) {
-                StoreScreen(
-                    storeViewModel = storeViewModel,
-                    cartViewModel = cartViewModel,
-                    navController = navController
-                )
+                StoreScreen(storeViewModel, cartViewModel, navController)
             }
+
             composable(Routes.CART) {
-                val isUserLoggedIn = userViewModel.isLoggedIn.value
-                CartScreen(
-                    cartViewModel = cartViewModel,
-                    isUserLoggedIn = isUserLoggedIn
-                )
+                CartScreen(cartViewModel, userViewModel.isLoggedIn.value)
             }
+
             composable(Routes.PROFILE) {
                 ProfileScreen(
-                    userViewModel = userViewModel,
+                    userViewModel,
                     onLogin = { navController.navigate(Routes.LOGIN) },
                     onRegister = { navController.navigate(Routes.REGISTER) }
                 )
             }
+
             composable(Routes.LOGIN) {
                 LoginScreen(
-                    userViewModel = userViewModel,
+                    userViewModel,
                     onLoginSuccess = { navController.popBackStack() },
                     onNavigateToRegister = { navController.navigate(Routes.REGISTER) }
                 )
             }
+
             composable(Routes.REGISTER) {
                 RegisterScreen(
-                    userViewModel = userViewModel,
+                    userViewModel,
                     onRegisterSuccess = { navController.popBackStack() }
                 )
             }
+
             composable(
                 route = Routes.DETAIL,
-                arguments = listOf(navArgument("itemId") { type = NavType.IntType })
+                arguments = listOf(navArgument("itemId") { type = NavType.LongType })
             ) { backStackEntry ->
-                val itemId = backStackEntry.arguments?.getInt("itemId") ?: 0
-                ProductDetailScreen(
-                    productId = itemId,
-                    storeViewModel = storeViewModel,
-                    cartViewModel = cartViewModel
-                )
+                val itemId = backStackEntry.arguments?.getLong("itemId") ?: 0L
+                ProductDetailScreen(itemId, storeViewModel, cartViewModel)
             }
         }
     }
