@@ -23,7 +23,6 @@ class RegisterFormViewModel(private val authRepository: AuthRepository) : ViewMo
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
 
-    // --- VALIDACIONES ---
     fun onUsernameChange(username: String) {
         val error = when {
             username.isBlank() -> "Nombre requerido"
@@ -81,7 +80,6 @@ class RegisterFormViewModel(private val authRepository: AuthRepository) : ViewMo
         )
     }
 
-    // --- REGISTRO con callback opcional ---
     fun register(onSuccess: (() -> Unit)? = null) {
         val current = _formState.value
         if (!current.isValid) {
@@ -95,7 +93,7 @@ class RegisterFormViewModel(private val authRepository: AuthRepository) : ViewMo
 
             try {
                 val user = User(
-                    id = 0L, // se genera automáticamente si es Room
+                    id = 0L,
                     username = current.username,
                     email = current.email,
                     password = current.password
@@ -104,7 +102,7 @@ class RegisterFormViewModel(private val authRepository: AuthRepository) : ViewMo
                 val result = authRepository.register(user)
                 if (result.isSuccess) {
                     _isRegistered.value = true
-                    onSuccess?.invoke() // Aquí se dispara la navegación
+                    onSuccess?.invoke()
                 } else {
                     _error.value = result.exceptionOrNull()?.message ?: "Error desconocido"
                 }

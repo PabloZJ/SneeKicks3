@@ -31,7 +31,7 @@ fun StoreScreen(
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         AnimatedProductGrid(
-            products = products, // aquí pasas la lista al grid
+            products = products,
             onAddToCart = { selectedProduct ->
                 cartViewModel.addItem(
                     Cart(

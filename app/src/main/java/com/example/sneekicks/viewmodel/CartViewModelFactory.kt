@@ -3,7 +3,6 @@ package com.example.sneekicks.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.sneekicks.data.local.dao.CartDao
-import com.example.sneekicks.repository.ProductRepository
 
 class CartViewModelFactory(
     private val cartDao: CartDao

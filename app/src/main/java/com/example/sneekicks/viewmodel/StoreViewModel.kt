@@ -20,9 +20,7 @@ class StoreViewModel(private val repository: ProductRepository) : ViewModel() {
     val error: StateFlow<String?> = _error
 
     init {
-        // Primero carga desde la DB local
         loadLocalProducts()
-        // Luego intenta actualizar desde la API
         refreshProductsFromApi()
     }
 
@@ -42,10 +40,10 @@ class StoreViewModel(private val repository: ProductRepository) : ViewModel() {
             _error.value = null
             try {
                 val productsFromApi = repository.fetchAndCacheProducts()
-                println("Productos desde API: $productsFromApi") // <--- log aquí
+                println("Productos desde API: $productsFromApi")
                 if (productsFromApi.isNotEmpty()) {
                     _products.value = productsFromApi
-                    println("Productos en StateFlow: ${_products.value}") // <--- log aquí
+                    println("Productos en StateFlow: ${_products.value}")
                 }
             } catch (e: Exception) {
                 _error.value = e.localizedMessage

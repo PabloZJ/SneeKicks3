@@ -30,7 +30,7 @@ data class UserRemote(
     val id: Long?,
     val username: String,
     val email: String,
-    val password: String? = null, // <- opcional
+    val password: String? = null,
     val profileImage: String?
 ){
     fun toUser(): User = User(

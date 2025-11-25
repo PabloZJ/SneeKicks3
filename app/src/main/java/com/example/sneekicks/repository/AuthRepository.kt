@@ -1,6 +1,5 @@
 package com.example.sneekicks.repository
 
-import com.example.sneekicks.data.local.dao.UserDao
 import com.example.sneekicks.data.local.model.User
 import com.example.sneekicks.data.remote.api.UserMapper
 import com.example.sneekicks.data.remote.api.UserApiService
@@ -9,7 +8,6 @@ import java.io.IOException
 
 class AuthRepository(private val api: UserApiService) {
 
-    // Registrar usuario
     suspend fun register(user: User): Result<User> {
         return try {
             val response = api.register(UserMapper.toRemoteForRegister(user))
@@ -28,8 +26,6 @@ class AuthRepository(private val api: UserApiService) {
         }
     }
 
-    // Login
-// Login
     suspend fun login(email: String, password: String): Result<User> {
         return try {
             val credentials = mapOf(
@@ -53,10 +49,6 @@ class AuthRepository(private val api: UserApiService) {
         }
     }
 
-
-
-
-    // Actualizar imagen de perfil
     suspend fun updateUserProfileImage(userId: Long, imageUrl: String): Result<User> {
         return try {
             val updates = mapOf("profileImage" to imageUrl)
@@ -72,8 +64,6 @@ class AuthRepository(private val api: UserApiService) {
         }
     }
 
-
-    // Obtener usuario por id
     suspend fun getUserById(userId: Long): Result<User> {
         return try {
             val response = api.getUserById(userId)

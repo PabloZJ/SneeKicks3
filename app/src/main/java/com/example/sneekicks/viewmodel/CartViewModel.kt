@@ -23,11 +23,9 @@ class CartViewModel(
     val error: StateFlow<String?> = _error
 
     init {
-        // Carga inicial del carrito desde la DB local
         loadCartItems()
     }
 
-    // Cargar carrito desde Room
     fun loadCartItems() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -44,25 +42,22 @@ class CartViewModel(
         }
     }
 
-    // Agregar item al carrito
     fun addItem(cart: Cart) {
         viewModelScope.launch {
             try {
                 val existing = cartDao.getCartItemByProductId(cart.productId)
                 if (existing != null) {
-                    // Si ya existe, suma la cantidad
                     cartDao.updateCart(existing.copy(quantity = existing.quantity + cart.quantity))
                 } else {
                     cartDao.addToCart(cart)
                 }
-                loadCartItems() // refrescar StateFlow
+                loadCartItems()
             } catch (e: Exception) {
                 _error.value = e.localizedMessage
             }
         }
     }
 
-    // Eliminar item del carrito
     fun removeItem(cartId: Long) {
         viewModelScope.launch {
             try {
@@ -85,7 +80,6 @@ class CartViewModel(
         }
     }
 
-    // Obtener un item por productId
     fun getItemByProductId(productId: Long, onResult: (CartItemProduct?) -> Unit) {
         viewModelScope.launch {
             val item = _cartItems.value.find { it.product?.id == productId }

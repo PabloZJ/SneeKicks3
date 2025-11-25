@@ -18,8 +18,8 @@ import com.example.sneekicks.data.local.model.Product
 @Composable
 fun AnimatedProductGrid(
     modifier: Modifier = Modifier,
-    products: List<Product>, // antes era ProductDto
-    onAddToCart: (Product) -> Unit, // antes ProductDto
+    products: List<Product>,
+    onAddToCart: (Product) -> Unit,
     navController: NavController,
 ) {
     LazyVerticalGrid(
@@ -38,7 +38,7 @@ fun AnimatedProductGrid(
                 ) + fadeIn(animationSpec = tween(800))
             ) {
                 ProductCardGrid(
-                    product = product, // ahora Product
+                    product = product,
                     onAddToCart = onAddToCart,
                     navController = navController
                 )

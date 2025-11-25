@@ -23,15 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.sneekicks.data.local.model.CartItemProduct
-import java.text.NumberFormat
-import java.util.Locale
 
 @Composable
 fun CartItemRow(
-    item: CartItemProduct, // ahora usamos el modelo local con relación
+    item: CartItemProduct,
     onRemove: (cartId: Long) -> Unit
 ) {
     val cart = item.cart
@@ -50,7 +49,6 @@ fun CartItemRow(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Imagen del producto
             AsyncImage(
                 model = product?.imageUrl ?: "",
                 contentDescription = product?.name ?: "Producto",
@@ -61,7 +59,6 @@ fun CartItemRow(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Información del producto
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
@@ -82,8 +79,10 @@ fun CartItemRow(
                 )
             }
 
-            // Botón para eliminar
-            IconButton(onClick = { onRemove(cart.id) }) {
+            IconButton(
+                onClick = { onRemove(cart.id) },
+                modifier = Modifier.testTag("remove_button")
+            ) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Eliminar",

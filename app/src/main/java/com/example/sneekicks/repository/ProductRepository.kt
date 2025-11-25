@@ -9,11 +9,10 @@ class ProductRepository(
     private val productDao: ProductDao
 ) {
 
-    // Traer productos desde la API y guardarlos localmente
     suspend fun fetchAndCacheProducts(): List<Product> {
         val response = api.getProducts()
         val products = response.body()?.map { it.toProduct() } ?: emptyList()
-        println("Productos convertidos: $products") // <--- log aquí
+        println("Productos convertidos: $products")
 
         if (products.isNotEmpty()) {
             productDao.insertProducts(products)
@@ -22,11 +21,9 @@ class ProductRepository(
 
         return products
     }
-    // Obtener productos desde la DB local
     suspend fun getLocalProducts(): List<Product> =
         productDao.getAllProducts()
 
-    // Obtener producto por ID desde DB local
     suspend fun getProductById(id: Long): Product? =
         productDao.getAllProducts().find { it.id == id }
 }

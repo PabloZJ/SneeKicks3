@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 
 @Composable
@@ -30,6 +31,7 @@ fun HeroSection() {
         modifier = Modifier
             .fillMaxWidth()
             .height(220.dp)
+            .testTag("hero_section")
     ) {
         Image(
             painter = painterResource(R.drawable.sneekicks_hero1),
@@ -59,14 +61,14 @@ fun HeroSection() {
                 Text(
                     text = "Descubre tu próximo par",
                     style = MaterialTheme.typography.headlineSmall.copy(
-                        color = Color.White, // amarillo suave para destacar
+                        color = Color.White,
                         fontWeight = FontWeight.Bold,
                         shadow = Shadow(
                             color = Color.Black,
                             offset = Offset(2f, 2f),
                             blurRadius = 6f
                         )
-                    )
+                    ),modifier = Modifier.testTag("hero_text")
                 )
             }
         }

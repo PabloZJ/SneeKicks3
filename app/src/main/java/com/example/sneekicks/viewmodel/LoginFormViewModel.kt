@@ -23,7 +23,6 @@ class LoginFormViewModel(private val authRepository: AuthRepository) : ViewModel
     private val _currentUser = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = _currentUser
 
-    // --- Manejo del formulario ---
     fun onEmailChange(email: String) {
         val emailError = validateEmail(email)
         val passwordError = validatePassword(_formState.value.password)
@@ -63,7 +62,6 @@ class LoginFormViewModel(private val authRepository: AuthRepository) : ViewModel
         return null
     }
 
-    // --- Login con credenciales del formulario ---
     fun submitLogin(onSuccess: (() -> Unit)? = null) {
         val current = _formState.value
         if (!current.isValid) return
@@ -77,7 +75,7 @@ class LoginFormViewModel(private val authRepository: AuthRepository) : ViewModel
                 if (result.isSuccess) {
                     val user = result.getOrNull()
                     _currentUser.value = user
-                    onSuccess?.invoke() // Llamamos al callback para navegar
+                    onSuccess?.invoke()
                 } else {
                     _error.value = result.exceptionOrNull()?.message ?: "Credenciales inválidas"
                 }

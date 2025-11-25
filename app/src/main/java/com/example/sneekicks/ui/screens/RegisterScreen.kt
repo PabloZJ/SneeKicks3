@@ -1,8 +1,5 @@
 package com.example.sneekicks.ui.screens
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -13,7 +10,23 @@ import com.example.sneekicks.repository.AuthRepository
 import com.example.sneekicks.viewmodel.RegisterFormViewModel
 import com.example.sneekicks.viewmodel.RegisterFormViewModelFactory
 import com.example.sneekicks.viewmodel.UserViewModel
-import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+
 
 @Composable
 fun RegisterScreen(
@@ -30,11 +43,10 @@ fun RegisterScreen(
     val isRegistered by registerFormViewModel.isRegistered.collectAsState()
     val isLoading by registerFormViewModel.loading.collectAsState()
 
-    // si ya se registró, logueamos automáticamente
     if (isRegistered) {
         LaunchedEffect(Unit) {
             val newUser = User(
-                id = 0L, // si lo necesitas temporal
+                id = 0L,
                 username = formState.username,
                 email = formState.email,
                 password = formState.password
@@ -51,7 +63,6 @@ fun RegisterScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        // Campos de username, email y password como antes
         OutlinedTextField(
             value = formState.username,
             onValueChange = { registerFormViewModel.onUsernameChange(it) },

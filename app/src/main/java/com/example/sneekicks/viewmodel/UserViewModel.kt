@@ -42,7 +42,6 @@ class UserViewModel(
         loadSavedUser()
     }
 
-    // --- LOGIN con credenciales ---
     fun loginWithCredentials(email: String, password: String, onSuccess: () -> Unit) {
         viewModelScope.launch {
             _error.value = null
@@ -66,7 +65,6 @@ class UserViewModel(
         }
     }
 
-    // --- LOGIN interno ---
     fun login(user: User) {
         _currentUser.value = user
         _isLoggedIn.value = true
@@ -74,7 +72,6 @@ class UserViewModel(
         saveUserLocally(user)
     }
 
-    // --- REGISTER ---
     fun register(user: User) {
         viewModelScope.launch {
             _error.value = null
@@ -87,30 +84,35 @@ class UserViewModel(
         }
     }
 
-    // --- LOGOUT ---
     fun logout() {
         _currentUser.value = null
         _isLoggedIn.value = false
         clearSavedUserId()
     }
 
-    // --- SharedPreferences ---
     private fun saveUserId(userId: Long) {
         prefs.edit { putLong(KEY_USER_ID, userId) }
     }
 
-    private fun getSavedUserId(): Long = prefs.getLong(KEY_USER_ID, -1L)
+    private fun getSavedUserId(): Long {
+        return try {
+            prefs.getLong(KEY_USER_ID, -1L)
+        } catch (e: ClassCastException) {
+            val intValue = prefs.getInt(KEY_USER_ID, -1)
+            val longValue = intValue.toLong()
+            prefs.edit { putLong(KEY_USER_ID, longValue) }
+            longValue
+        }
+    }
 
     private fun clearSavedUserId() {
         prefs.edit { remove(KEY_USER_ID) }
     }
 
-    // --- Guardar usuario local ---
     private fun saveUserLocally(user: User) {
         viewModelScope.launch { userDao.insertUser(user) }
     }
 
-    // --- Cargar usuario guardado ---
     private fun loadSavedUser() {
         val savedId = getSavedUserId()
         if (savedId != -1L) {
@@ -124,7 +126,6 @@ class UserViewModel(
         }
     }
 
-    // --- ACTUALIZAR FOTO DE PERFIL ---
     fun updateProfileImage(file: File) {
         viewModelScope.launch {
             _loading.value = true

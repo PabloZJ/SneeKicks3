@@ -6,8 +6,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,6 +40,7 @@ import com.example.sneekicks.ui.screens.ProfileScreen
 import com.example.sneekicks.ui.screens.RegisterScreen
 import com.example.sneekicks.ui.screens.StoreScreen
 import com.example.sneekicks.ui.theme.SneeKicksTheme
+import com.example.sneekicks.utils.isInternetAvailable
 import com.example.sneekicks.viewmodel.CartViewModel
 import com.example.sneekicks.viewmodel.CartViewModelFactory
 import com.example.sneekicks.viewmodel.StoreViewModel
@@ -57,13 +66,11 @@ fun App() {
     val application = context.applicationContext as android.app.Application
     val db = AppDatabase.getDatabase(context)
 
-    // ------ REPOSITORIOS ------
     val productRepository = ProductRepository(
         RetrofitInstance.productApi,
-        db.productDao() // necesario para cache local
+        db.productDao()
     )
 
-    // ------ VIEWMODELS ------
     val storeViewModel: StoreViewModel = viewModel(
         factory = StoreViewModelFactory(productRepository)
     )
@@ -87,6 +94,29 @@ fun App() {
         BottomNavItem.Cart,
         BottomNavItem.Profile
     )
+
+    var showNoInternetDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (!context.isInternetAvailable()) {
+            showNoInternetDialog = true
+        }
+    }
+
+    if (showNoInternetDialog) {
+        AlertDialog(
+            onDismissRequest = {}, // No se puede cerrar tocando fuera
+            title = { Text("Sin conexión") },
+            text = { Text("No hay internet disponible. La aplicación se cerrará.") },
+            confirmButton = {
+                Button(onClick = {
+                    (context as? android.app.Activity)?.finish()
+                }) {
+                    Text("Cerrar")
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = { AppTopBar() },
@@ -136,8 +166,9 @@ fun App() {
                 arguments = listOf(navArgument("itemId") { type = NavType.LongType })
             ) { backStackEntry ->
                 val itemId = backStackEntry.arguments?.getLong("itemId") ?: 0L
-                ProductDetailScreen(itemId, storeViewModel, cartViewModel)
+                ProductDetailScreen(itemId, storeViewModel, cartViewModel, navController)
             }
         }
     }
 }
+
